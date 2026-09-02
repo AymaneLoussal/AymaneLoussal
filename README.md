@@ -57,7 +57,7 @@
 
 ## 🎯 Career Goals
 - 💼 Secure a professional internship in web development  
-- 🧠 Master backend architecture (Laravel & databases)  
+- 🧠 Master backend architecture (java & databases)  
 - ⚛️ Build modern frontend apps with React & Vue  
 - 🏗 Learn scalable system design  
 - 🌍 Contribute to real-world projects and teams  
