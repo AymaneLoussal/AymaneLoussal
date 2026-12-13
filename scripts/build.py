@@ -7,7 +7,14 @@ from PIL import Image, ImageOps, ImageEnhance
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 USER = "AymaneLoussal"
-BG, INK, RED, GREY = "#ececec", "#161616", "#a51116", "#6d6b66"
+PANEL, PAPER = "#161616", "#ececec"
+THEMES = {
+    "dark":  dict(BG="#161b22", INK="#f0efea", RED="#e5383f", GREY="#9da3ad", PANEL="#090c10", EMPTY="#262c36",
+                  SHADES=["#5c2226", "#93292f", "#e5383f", "#ff8a8f"], SHINE=.07, OUT="cards/dark", DARK=True),
+    "light": dict(BG="#ececec", INK="#161616", RED="#a51116", GREY="#6d6b66", PANEL="#161616", EMPTY="#dcdbd6",
+                  SHADES=["#e0b4ac", "#cd6f66", "#a51116", "#5f070b"], SHINE=.28, OUT="cards/light", DARK=False),
+}
+globals().update(THEMES["dark"])
 
 def path(*p): return os.path.join(ROOT, *p)
 
@@ -22,7 +29,8 @@ class Font:
             yield x, k, pen.getCommands(); x += g.width * k + track
     def width(self, s, size, track=0):
         return sum(self.set[self.cmap.get(ord(c), ".notdef")].width * size / self.em + track for c in s)
-    def draw(self, s, x, y, size, fill=INK, track=0, anim=None, anchor="start"):
+    def draw(self, s, x, y, size, fill=None, track=0, anim=None, anchor="start"):
+        fill = fill or INK
         if anchor == "end": x -= self.width(s, size, track)
         out = []
         for i, (dx, k, d) in enumerate(self.glyphs(s, size, track)):
@@ -54,7 +62,7 @@ CSS = """<style>.draw{stroke-dasharray:1;animation:draw 4s ease-in-out infinite}
 def save(name, w, h, body, label, inset=0):
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(label)}">'
            f'{CSS}<rect x="{inset}" y="6" width="{w-2*inset}" height="{h-12}" rx="14" fill="{BG}"/>{body}</svg>\n')
-    open(path("cards", name + ".svg"), "w").write(svg)
+    open(path(OUT, name + ".svg"), "w").write(svg)
 
 def photo(f, w, h, center=(.5, .3)):
     im = ImageOps.fit(Image.open(path("photos", f)).convert("RGB"), (w*2, h*2), centering=center)
@@ -76,6 +84,7 @@ def ascii_portrait(x, y, cols=104, size=6.2):
             v = small.getpixel((c, r))
             if v < 238:
                 v = (v / 238) ** .55
+                if DARK: v = .8 * (1 - v)
                 cells.append((c, ramp[int(v * (len(ramp) - 3))]))
         if cells:
             xs = " ".join(f"{x+c*cw:.1f}" for c, _ in cells)
@@ -93,7 +102,7 @@ def rise(font, text, x, y, size, fill, delay, track=1):
 def shine(w, h, delay=0, y=6):
     cid = f"sh{w}{h}"
     return (f'<clipPath id="{cid}"><rect x="4" y="{y}" width="{w-8}" height="{h-12}" rx="14"/></clipPath><g clip-path="url(#{cid})">'
-            f'<rect class="shine" style="animation-delay:{delay}s" x="0" y="0" width="90" height="{h}" fill="#fff" opacity=".28"/></g>')
+            f'<rect class="shine" style="animation-delay:{delay}s" x="0" y="0" width="90" height="{h}" fill="#fff" opacity="{SHINE}"/></g>')
 
 def star(cx, cy, r):
     p = f"M{cx} {cy-r}Q{cx} {cy} {cx+r} {cy}Q{cx} {cy} {cx} {cy+r}Q{cx} {cy} {cx-r} {cy}Q{cx} {cy} {cx} {cy-r}Z"
@@ -163,8 +172,8 @@ def repos():
 def tactics():
     """A request drawn as a football move."""
     W, H = 900, 430
-    b = f'<rect x="0" y="6" width="{W}" height="{H-12}" rx="14" fill="{INK}"/>'
-    b += HEAD.draw("HOW I PLAY A REQUEST", 44, 60, 32, BG, 1) + MONO.draw("TACTICS BOARD", 856, 56, 12, "#9b9892", 2, anchor="end")
+    b = f'<rect x="0" y="6" width="{W}" height="{H-12}" rx="14" fill="{PANEL}"/>'
+    b += HEAD.draw("HOW I PLAY A REQUEST", 44, 60, 32, PAPER, 1) + MONO.draw("TACTICS BOARD", 856, 56, 12, "#9b9892", 2, anchor="end")
     line = 'fill="none" stroke="#ececec" stroke-opacity=".22" stroke-width="2"'
     b += (f'<rect x="44" y="84" width="812" height="312" {line}/><path d="M450 84V396" {line}/><circle cx="450" cy="240" r="56" {line}/>'
           f'<rect x="44" y="164" width="92" height="152" {line}/><rect x="764" y="164" width="92" height="152" {line}/>')
@@ -175,21 +184,21 @@ def tactics():
     b += f'<path d="{move}" fill="none" stroke="{RED}" stroke-width="2.5" stroke-dasharray="7 9"><animate attributeName="stroke-dashoffset" from="32" to="0" dur="1s" repeatCount="indefinite"/></path>'
     for i, (x, y, n, d) in enumerate(pts):
         b += f'<circle class="pulse" style="animation-delay:{i*.4}s" cx="{x}" cy="{y}" r="22" fill="none" stroke="{RED}" stroke-width="2"/>'
-        b += f'<circle cx="{x}" cy="{y}" r="22" fill="{BG}"/>' + HEAD.draw(str([7, 8, 6, 10, 1][i]), x - HEAD.width(str([7, 8, 6, 10, 1][i]), 20)/2, y+8, 20, INK)
-        b += HEAD.draw(n, x - HEAD.width(n, 17, 1)/2, y+48, 17, BG, 1) + MONO.draw(d, x - MONO.width(d, 10.5)/2, y+64, 10.5, "#9b9892")
+        b += f'<circle cx="{x}" cy="{y}" r="22" fill="{PAPER}"/>' + HEAD.draw(str([7, 8, 6, 10, 1][i]), x - HEAD.width(str([7, 8, 6, 10, 1][i]), 20)/2, y+8, 20, PANEL)
+        b += HEAD.draw(n, x - HEAD.width(n, 17, 1)/2, y+48, 17, PAPER, 1) + MONO.draw(d, x - MONO.width(d, 10.5)/2, y+64, 10.5, "#9b9892")
     b += (f'<g class="mv"><circle r="10" fill="{RED}" stroke="#fff" stroke-width="2.5">'
           f'<animateMotion dur="7s" repeatCount="indefinite" path="{move}"/></circle></g>')
-    open(path("cards", "tactics.svg"), "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="How a request moves: React, routes, auth, services, database and back">{CSS}{b}</svg>\n')
+    open(path(OUT, "tactics.svg"), "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="How a request moves: React, routes, auth, services, database and back">{CSS}{b}</svg>\n')
 
 def illustration(slug):
     """A small moving picture for each project, drawn in a 418 x 92 strip."""
-    o = f'<rect x="16" y="18" width="418" height="92" rx="8" fill="{INK}"/>'
+    o = f'<rect x="16" y="18" width="418" height="92" rx="8" fill="{PANEL}"/>'
     dim = 'stroke="#ececec" stroke-opacity=".25"'
     if slug == "geoassist":
         o += "".join(f'<path d="M{x} 18V110" {dim}/>' for x in range(56, 420, 52)) + f'<path d="M16 48H434M16 80H434" {dim}/>'
         o += f'<path class="draw" pathLength="1" d="M60 90L108 90L108 48L264 48L264 80L368 80L368 40" fill="none" stroke="{RED}" stroke-width="4"/>'
         for x, y, d in [(60, 90, 0), (368, 40, 1)]:
-            o += f'<circle class="pulse" style="animation-delay:{d}s" cx="{x}" cy="{y}" r="8" fill="{RED}"/><circle cx="{x}" cy="{y}" r="6" fill="{BG}"/>'
+            o += f'<circle class="pulse" style="animation-delay:{d}s" cx="{x}" cy="{y}" r="8" fill="{RED}"/><circle cx="{x}" cy="{y}" r="6" fill="{PAPER}"/>'
     elif slug == "toolshare":
         for i in range(36):
             c, r = i % 12, i // 12
@@ -197,24 +206,35 @@ def illustration(slug):
             o += f'<rect {"class=\"blink\" style=\"animation-delay:%.1fs\"" % ((c+r)*.2) if booked else ""} x="{34+c*32}" y="{29+r*25}" width="26" height="20" rx="4" fill="{RED if booked else "#34332f"}"/>'
     elif slug == "factoryflow":
         for cx, r in [(70, 26), (122, 18)]:
-            o += f'<g class="spin" style="animation-duration:{r/3:.0f}s"><circle cx="{cx}" cy="64" r="{r}" fill="none" stroke="{BG}" stroke-width="9" stroke-dasharray="8 6"/><circle cx="{cx}" cy="64" r="{r-9}" fill="{RED}"/></g>'
+            o += f'<g class="spin" style="animation-duration:{r/3:.0f}s"><circle cx="{cx}" cy="64" r="{r}" fill="none" stroke="{PAPER}" stroke-width="9" stroke-dasharray="8 6"/><circle cx="{cx}" cy="64" r="{r-9}" fill="{RED}"/></g>'
         for i in range(3):
-            o += f'<rect x="176" y="{36+i*22}" width="234" height="10" rx="5" fill="#34332f"/><rect class="fill" style="animation-delay:{i*.7}s" x="176" y="{36+i*22}" width="{234-i*44}" height="10" rx="5" fill="{RED if i == 0 else BG}"/>'
+            o += f'<rect x="176" y="{36+i*22}" width="234" height="10" rx="5" fill="#34332f"/><rect class="fill" style="animation-delay:{i*.7}s" x="176" y="{36+i*22}" width="{234-i*44}" height="10" rx="5" fill="{RED if i == 0 else PAPER}"/>'
     elif slug == "ftmball":
         o += f'<rect x="28" y="26" width="394" height="76" fill="none" {dim}/><path d="M225 26V102" {dim}/><circle cx="225" cy="64" r="22" fill="none" {dim}/>'
         for i, (x, y) in enumerate([(60, 64), (120, 40), (120, 88), (188, 64), (276, 38), (300, 82), (380, 58)]):
-            o += f'<circle class="drift" style="--x:{(-1)**i*18}px;--y:{(-1)**(i//2)*9}px;animation-delay:{i*.3}s" cx="{x}" cy="{y}" r="7" fill="{RED if i < 4 else BG}"/>'
+            o += f'<circle class="drift" style="--x:{(-1)**i*18}px;--y:{(-1)**(i//2)*9}px;animation-delay:{i*.3}s" cx="{x}" cy="{y}" r="7" fill="{RED if i < 4 else PAPER}"/>'
     elif slug == "aetherion":
         for i in range(5):
             x = 84 + i*58
-            o += f'<g class="flip" style="animation-delay:{i*.35}s"><rect x="{x}" y="28" width="46" height="72" rx="6" fill="{RED if i == 2 else BG}"/>{star(x+23, 64, 14).replace("opacity=\".16\"", "").replace(RED, BG if i == 2 else RED)}</g>'
+            o += f'<g class="flip" style="animation-delay:{i*.35}s"><rect x="{x}" y="28" width="46" height="72" rx="6" fill="{RED if i == 2 else PAPER}"/>{star(x+23, 64, 14).replace("opacity=\".16\"", "").replace(RED, PAPER if i == 2 else RED)}</g>'
     else:
         nodes = [(56, 80), (122, 40), (188, 86), (248, 48), (318, 82), (388, 42)]
         d = "M" + " L".join(f"{x} {y}" for x, y in nodes)
         o += f'<path d="{d}" fill="none" {dim} stroke-width="2"/><path class="draw" pathLength="1" d="{d}" fill="none" stroke="{RED}" stroke-width="3"/>'
         for i, (x, y) in enumerate(nodes):
-            o += f'<circle class="pulse" style="animation-delay:{i*.3}s" cx="{x}" cy="{y}" r="9" fill="none" stroke="{BG}"/><circle cx="{x}" cy="{y}" r="8" fill="{BG}"/>'
+            o += f'<circle class="pulse" style="animation-delay:{i*.3}s" cx="{x}" cy="{y}" r="9" fill="none" stroke="{PAPER}"/><circle cx="{x}" cy="{y}" r="8" fill="{PAPER}"/>'
     return o
+
+def switch():
+    """A wall light switch: the rocker shows which theme you are on."""
+    on = not DARK
+    b = f'<rect x="24" y="18" width="52" height="72" rx="10" fill="{PAPER}" stroke="{GREY}" stroke-width="1.5"/>'
+    b += f'<rect x="38" y="30" width="24" height="48" rx="5" fill="{PANEL}"/>'
+    b += f'<rect x="41" y="{33 if on else 54}" width="18" height="21" rx="3" fill="{RED if on else "#8b8f97"}"/>'
+    b += f'<circle class="pulse" cx="96" cy="40" r="6" fill="{RED}"/><circle cx="96" cy="40" r="5" fill="{RED}"/>'
+    b += HEAD.draw("LIGHTS ON" if on else "LIGHTS OFF", 112, 50, 26, INK, 1)
+    b += MONO.draw("click to switch off" if on else "click to switch on", 91, 78, 11.5, GREY)
+    save("switch", 300, 108, b, "Switch to dark mode" if on else "Switch to light mode", 4)
 
 def fetch():
     q = "query($u:String!){user(login:$u){contributionsCollection{contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}"
@@ -231,7 +251,7 @@ def activity():
     start = today - dt.timedelta(days=(today.weekday()+1) % 7 + 52*7)
     span = [start + dt.timedelta(i) for i in range((today-start).days + 1)]
     n = {d: days.get(d.isoformat(), 0) for d in span}
-    shades = ["#dcdbd6", "#e0b4ac", "#cd6f66", RED, "#5f070b"]
+    shades = [EMPTY] + SHADES
     b = HEAD.draw("EVERY COMMIT COUNTS", 44, 62, 32, INK, 1) + MONO.draw("FROM " + data["source"].upper(), 856, 58, 12, GREY, 1, anchor="end")
     last = None
     for i, d in enumerate(span):
@@ -240,8 +260,8 @@ def activity():
         if r == 0 and d.month != last:
             if 0 < w < 51: b += MONO.draw(d.strftime("%b"), 44+w*15.4, 204, 11, GREY)
             last = d.month
-    ball = (f'<circle r="9" fill="#fff" stroke="{INK}" stroke-width="1.5"/><path d="M0 -4L3.8 -1.2 2.4 3.2-2.4 3.2-3.8 -1.2Z" fill="{INK}"/>'
-            f'<path d="M0 -4V-9M3.8 -1.2L8.6 -2.8M2.4 3.2L5.3 7.3M-2.4 3.2L-5.3 7.3M-3.8 -1.2L-8.6 -2.8" stroke="{INK}" stroke-width="1.2"/>')
+    ball = (f'<circle r="9" fill="{PAPER}" stroke="{PANEL}" stroke-width="1.5"/><path d="M0 -4L3.8 -1.2 2.4 3.2-2.4 3.2-3.8 -1.2Z" fill="{PANEL}"/>'
+            f'<path d="M0 -4V-9M3.8 -1.2L8.6 -2.8M2.4 3.2L5.3 7.3M-2.4 3.2L-5.3 7.3M-3.8 -1.2L-8.6 -2.8" stroke="{PANEL}" stroke-width="1.2"/>')
     b += f'<g transform="translate(52 226)"><g class="roll" style="--d:796px"><g class="spin">{ball}</g></g></g>'
     save("heatmap", 900, 250, b, "Commit calendar for the last year")
 
@@ -264,7 +284,10 @@ def activity():
 
 if __name__ == "__main__":
     if "--live" in sys.argv: fetch()
-    hero(); stack(); tactics(); title(); repos(); activity()
-    world("dev", "01", "DEVELOPMENT", ["Full-stack web apps", "and REST APIs."], "dev.webp", (0, 0))
-    world("modeling", "02", "MODELING", ["In front of the camera,", "and behind it."], "modeling-02.jpg", (.5, .1))
-    world("football", "03", "FOOTBALL", ["Winger / midfielder,", "Difaa Safi."], "football.jpg", (.5, .25))
+    for theme in THEMES.values():
+        globals().update(theme); os.makedirs(path(OUT), exist_ok=True)
+        switch()
+        hero(); stack(); tactics(); title(); repos(); activity()
+        world("dev", "01", "DEVELOPMENT", ["Full-stack web apps", "and REST APIs."], "dev.webp", (0, 0))
+        world("modeling", "02", "MODELING", ["In front of the camera,", "and behind it."], "modeling-02.jpg", (.5, .1))
+        world("football", "03", "FOOTBALL", ["Winger / midfielder,", "Difaa Safi."], "football.jpg", (.5, .25))
