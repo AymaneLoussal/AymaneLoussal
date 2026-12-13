@@ -158,7 +158,7 @@ def repos():
         b += HEAD.draw(name, 18, 176, 34, INK, 1)
         b += MONO.draw(" ".join(lines), 18, 200, 11.5, GREY)
         b += f'<rect class="wipe" style="animation-delay:.6s" x="18" y="213" width="32" height="3" fill="{RED}"/>' + MONO.draw(tech, 60, 219, 10.5, INK, .5)
-        save("repo-" + slug, 450, 240, b + shine(450, 240, i*.5), f"{name}: {' '.join(lines)}", 4)
+        save("project-" + slug, 450, 240, b + shine(450, 240, i*.5), f"{name}: {' '.join(lines)}", 4)
 
 def tactics():
     """A request drawn as a football move."""

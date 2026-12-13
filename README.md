@@ -7,9 +7,9 @@
 <img src="./cards/heatmap.svg?v=3" width="100%" alt="Commit calendar" /><br>
 <img src="./cards/activity.svg?v=3" width="100%" alt="Activity in the last 12 months" /><br>
 <img src="./cards/title-work.svg?v=3" width="100%" alt="Selected work" /><br>
-<a href="https://github.com/AymaneLoussal/GeoAssist"><img src="./cards/repo-geoassist.svg?v=3" width="50%" alt="GEOASSIST" /></a><a href="https://github.com/AymaneLoussal/ToolShare-React-Frontend"><img src="./cards/repo-toolshare.svg?v=3" width="50%" alt="TOOLSHARE" /></a><br>
-<a href="https://github.com/AymaneLoussal/FactoryFlow"><img src="./cards/repo-factoryflow.svg?v=3" width="50%" alt="FACTORYFLOW" /></a><a href="https://github.com/AymaneLoussal/MYTEAM.git.oi"><img src="./cards/repo-ftmball.svg?v=3" width="50%" alt="FTMBALL" /></a><br>
-<a href="https://github.com/AymaneLoussal/AETHERION"><img src="./cards/repo-aetherion.svg?v=3" width="50%" alt="AETHERION" /></a><a href="https://github.com/AymaneLoussal/linkup"><img src="./cards/repo-linkup.svg?v=3" width="50%" alt="LINKUP" /></a><br>
+<a href="https://github.com/AymaneLoussal/GeoAssist"><img src="./cards/project-geoassist.svg" width="50%" alt="GEOASSIST" /></a><a href="https://github.com/AymaneLoussal/ToolShare-React-Frontend"><img src="./cards/project-toolshare.svg" width="50%" alt="TOOLSHARE" /></a><br>
+<a href="https://github.com/AymaneLoussal/FactoryFlow"><img src="./cards/project-factoryflow.svg" width="50%" alt="FACTORYFLOW" /></a><a href="https://github.com/AymaneLoussal/MYTEAM.git.oi"><img src="./cards/project-ftmball.svg" width="50%" alt="FTMBALL" /></a><br>
+<a href="https://github.com/AymaneLoussal/AETHERION"><img src="./cards/project-aetherion.svg" width="50%" alt="AETHERION" /></a><a href="https://github.com/AymaneLoussal/linkup"><img src="./cards/project-linkup.svg" width="50%" alt="LINKUP" /></a><br>
 </div>
 
 <p align="center">
