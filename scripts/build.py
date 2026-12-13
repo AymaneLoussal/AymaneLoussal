@@ -37,7 +37,19 @@ CSS = """<style>.t{animation:t .35s steps(2) both}@keyframes t{from{opacity:0}}
 .f{animation:f .8s ease-out both}@keyframes f{from{opacity:0;transform:translateY(10px)}}
 .g{transform-box:fill-box;transform-origin:bottom;animation:g .9s ease-out both}@keyframes g{from{transform:scaleY(0)}}
 .s{transform-box:fill-box;transform-origin:center;animation:s 24s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>"""
+.rise{animation:rise .9s cubic-bezier(.16,1,.3,1) both}@keyframes rise{from{transform:translateY(150px)}}
+.wipe{transform-box:fill-box;animation:wipe 1s cubic-bezier(.77,0,.18,1) both}@keyframes wipe{from{transform:scaleX(0)}}
+.lift{transform-box:fill-box;transform-origin:top;animation:lift 1.1s cubic-bezier(.77,0,.18,1) both}@keyframes lift{to{transform:scaleY(0)}}
+.scan{animation:scan 5s ease-in-out 2.4s infinite both}@keyframes scan{0%{transform:translateY(0);opacity:0}5%,55%{opacity:1}60%,100%{transform:translateY(var(--d));opacity:0}}
+.run{animation:run 22s linear infinite}@keyframes run{to{transform:translateX(var(--d))}}
+.zoom{transform-box:fill-box;transform-origin:center;animation:zoom 12s ease-in-out infinite alternate}@keyframes zoom{to{transform:scale(1.14)}}
+.shine{animation:shine 6s ease-in-out infinite both}@keyframes shine{0%,60%{transform:translateX(-160px) skewX(-18deg)}90%,100%{transform:translateX(1000px) skewX(-18deg)}}
+.hot{opacity:0;animation:hot 7.5s linear infinite}@keyframes hot{0%,14%{opacity:1}20%,100%{opacity:0}}
+.wave{animation:wave 6s ease-in-out infinite}@keyframes wave{0%,12%,100%{opacity:1}6%{opacity:.35}}
+.nudge{animation:nudge 1.8s ease-in-out infinite}@keyframes nudge{50%{transform:translate(4px,-4px)}}
+.roll{animation:roll 9s ease-in-out infinite alternate}@keyframes roll{to{transform:translateX(var(--d))}}
+.spin{transform-box:fill-box;transform-origin:center;animation:s 2.2s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.scan,.lift,.shine,.hot{display:none}}</style>"""
 
 def save(name, w, h, body, label, inset=0):
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(label)}">'
@@ -70,19 +82,37 @@ def ascii_portrait(x, y, cols=104, size=6.2):
             out.append(f'<text class="t" style="animation-delay:{.4+r*.025:.2f}s" x="{xs}" y="{y+r*lh:.1f}">{escape("".join(ch for _, ch in cells))}</text>')
     return f'<g font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="{size}" font-weight="700" fill="{INK}">{"".join(out)}</g>', rows * lh
 
+def rise(font, text, x, y, size, fill, delay, track=1):
+    """Letters slide up one by one from behind a mask."""
+    cid = f"m{int(y)}"; out = f'<clipPath id="{cid}"><rect x="0" y="{y-size*1.12:.0f}" width="900" height="{size*1.17:.0f}"/></clipPath><g clip-path="url(#{cid})">'
+    for i, ch in enumerate(text):
+        out += f'<g class="rise" style="animation-delay:{delay+i*.07:.2f}s">{font.draw(ch, x, y, size, fill)}</g>'
+        x += font.width(ch, size, track)
+    return out + "</g>"
+
+def shine(w, h, delay=0, y=6):
+    cid = f"sh{w}{h}"
+    return (f'<clipPath id="{cid}"><rect x="4" y="{y}" width="{w-8}" height="{h-12}" rx="14"/></clipPath><g clip-path="url(#{cid})">'
+            f'<rect class="shine" style="animation-delay:{delay}s" x="0" y="0" width="90" height="{h}" fill="#fff" opacity=".5"/></g>')
+
 def star(cx, cy, r):
     p = f"M{cx} {cy-r}Q{cx} {cy} {cx+r} {cy}Q{cx} {cy} {cx} {cy+r}Q{cx} {cy} {cx-r} {cy}Q{cx} {cy} {cx} {cy-r}Z"
     return f'<path class="s" d="{p}" fill="{RED}" opacity=".16"/>'
 
 def hero():
     art, h = ascii_portrait(510, 40)
-    H = max(480, int(h) + 60)
+    H = max(480, int(h) + 60) + 52
     b = star(520, 150, 170) + art
     b += f'<rect x="44" y="44" width="10" height="10" fill="{RED}"/>' + MONO.draw("FULL-STACK DEVELOPER · SAFI, MOROCCO", 66, 54, 13, GREY, 1)
-    b += HEAD.draw("AYMANE", 40, 210, 132, RED, 1, anim=.1) + HEAD.draw("LOUSSAL", 40, 352, 132, RED, 1, anim=.6)
+    b += rise(HEAD, "AYMANE", 40, 210, 132, RED, .2) + rise(HEAD, "LOUSSAL", 40, 352, 132, RED, .65)
     b += HEAD.draw("THREE WORLDS. ONE IDENTITY.", 44, 394, 25, INK, 1.5, anim=1.2)
     for i, s in enumerate(["I build web apps and REST APIs in JavaScript and PHP.", "Studying at YouCode (UM6P), 2025-2027."]):
         b += MONO.draw(s, 44, 426 + i*20, 12.5, GREY)
+    b += f'<g class="scan" style="--d:{h:.0f}px"><rect x="505" y="34" width="360" height="22" fill="{RED}" opacity=".12"/><rect x="505" y="55" width="360" height="2" fill="{RED}"/></g>'
+    words = "JAVASCRIPT  ✦  TYPESCRIPT  ✦  REACT  ✦  NODE.JS  ✦  LARAVEL  ✦  MONGODB  ✦  DOCKER  ✦  "
+    words = words.replace("✦", "/"); L = HEAD.width(words, 22, 2)
+    b += f'<rect x="0" y="{H-58}" width="900" height="44" fill="{INK}"/><g class="run" style="--d:-{L:.0f}px">'
+    b += HEAD.draw(words, 20, H-28, 22, BG, 2) + HEAD.draw(words, 20+L, H-28, 22, BG, 2) + HEAD.draw(words, 20+2*L, H-28, 22, BG, 2) + "</g>"
     save("hero", 900, H, b, "Aymane Loussal, full-stack developer in Safi, Morocco. Three worlds, one identity.")
 
 def stack():
@@ -92,21 +122,25 @@ def stack():
     b += MONO.draw("EX-INTERN @ EPS EDUCATION · SUMMER 2026", 856, 62, 12, GREY, 1, anchor="end")
     for i, (t, items) in enumerate(cols):
         x = 44 + i*208
-        g = f'<rect x="{x}" y="92" width="188" height="3" fill="{RED}"/>' + MONO.draw(t, x, 116, 12, RED, 1)
+        g = f'<rect class="wipe" style="animation-delay:{.2+i*.15}s" x="{x}" y="92" width="188" height="3" fill="{RED}"/>' + MONO.draw(t, x, 116, 12, RED, 1)
         for j, s in enumerate(items.split()):
-            g += HEAD.draw(s.replace("_", " "), x, 154 + j*33, 22, INK, .6)
+            word = s.replace("_", " "); y = 154 + j*33
+            g += f'<g class="f" style="animation-delay:{.4+i*.12+j*.09:.2f}s">{HEAD.draw(word, x, y, 22, INK, .6)}'
+            g += f'<g class="hot" style="animation-delay:{2+j*1.5+i*.25:.2f}s">{HEAD.draw(word, x, y, 22, RED, .6)}</g></g>'
         b += f'<g class="f" style="animation-delay:{i*.15}s">{g}</g>'
     save("stack", 900, 320, b, "Stack: " + ", ".join(c[1].replace("_", " ") for c in cols))
 
 def world(name, num, title, lines, img, center):
     b = f'<clipPath id="c"><rect x="14" y="16" width="272" height="250" rx="8"/></clipPath>'
-    b += f'<image href="{photo(img, 272, 250, center)}" x="14" y="16" width="272" height="250" clip-path="url(#c)"/>'
+    b += f'<image href="{photo(img, 272, 250, center)}" x="14" y="16" width="272" height="250" class="zoom"/>'
+    b = b.replace('<image ', '<g clip-path="url(#c)"><image ') + f'<rect class="lift" style="animation-delay:{int(num)*.25}s" x="14" y="16" width="272" height="250" fill="{RED}"/></g>'
     b += MONO.draw(num, 18, 294, 12, RED, 1) + HEAD.draw(title, 18, 332, 32, INK, 1)
     for i, s in enumerate(lines): b += MONO.draw(s, 18, 356 + i*17, 11, GREY)
-    save("world-" + name, 300, 396, f'<g class="f">{b}</g>', f"{title}: {' '.join(lines)}", 4)
+    save("world-" + name, 300, 396, b + shine(300, 396, int(num)*.5), f"{title}: {' '.join(lines)}", 4)
 
 def title():
-    save("title-work", 900, 90, HEAD.draw("SELECTED WORK", 44, 60, 36, RED, 1.5, anim=0) +
+    w = HEAD.width("SELECTED WORK", 36, 1.5)
+    save("title-work", 900, 90, HEAD.draw("SELECTED WORK", 44, 60, 36, RED, 1.5, anim=0) + f'<rect class="wipe" style="animation-delay:.9s" x="44" y="70" width="{w:.0f}" height="4" fill="{INK}"/>' +
          MONO.draw("CLICK A CARD TO OPEN THE CODE", 856, 54, 12, GREY, 1, anchor="end"), "Selected work")
 
 REPOS = [("geoassist", "GEOASSIST", ["Report site breakdowns and", "assign nearby technicians."], "REACT · EXPRESS · MONGODB"),
@@ -118,11 +152,11 @@ REPOS = [("geoassist", "GEOASSIST", ["Report site breakdowns and", "assign nearb
 
 def repos():
     for i, (slug, name, lines, tech) in enumerate(REPOS):
-        b = MONO.draw(f"{i+1:02d}", 18, 40, 12, RED, 1) + MONO.draw("↗", 282, 40, 14, INK, anchor="end")
+        b = MONO.draw(f"{i+1:02d}", 18, 40, 12, RED, 1) + f'<g class="nudge">{MONO.draw("↗", 282, 40, 14, INK, anchor="end")}</g>'
         b += HEAD.draw(name, 18, 82, 30, INK, 1)
         for j, s in enumerate(lines): b += MONO.draw(s, 18, 108 + j*17, 11.5, GREY)
-        b += f'<rect x="18" y="142" width="32" height="3" fill="{RED}"/>' + MONO.draw(tech, 18, 166, 10.5, INK, .5)
-        save("repo-" + slug, 300, 188, f'<g class="f" style="animation-delay:{(i%3)*.15}s">{b}</g>', f"{name}: {' '.join(lines)}", 4)
+        b += f'<rect class="wipe" style="animation-delay:{.5+i*.15:.2f}s" x="18" y="142" width="32" height="3" fill="{RED}"/>' + MONO.draw(tech, 18, 166, 10.5, INK, .5)
+        save("repo-" + slug, 300, 188, f'<g class="f" style="animation-delay:{(i%3)*.15}s">{b}</g>' + shine(300, 188, i*.4), f"{name}: {' '.join(lines)}", 4)
 
 def fetch():
     q = "query($u:String!){user(login:$u){contributionsCollection{contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}"
@@ -144,11 +178,14 @@ def activity():
     last = None
     for i, d in enumerate(span):
         w, r = divmod(i, 7); v = n[d]; lvl = 0 if not v else 1 if v < 3 else 2 if v < 6 else 3 if v < 10 else 4
-        b += f'<rect class="t" style="animation-delay:{w*.02:.2f}s" x="{44+w*15.4:.1f}" y="{86+r*15.4:.1f}" width="12.4" height="12.4" rx="2.5" fill="{shades[lvl]}"/>'
+        b += f'<rect class="{"wave" if v else "t"}" style="animation-delay:{w*.07:.2f}s" x="{44+w*15.4:.1f}" y="{82+r*15.4:.1f}" width="12.4" height="12.4" rx="2.5" fill="{shades[lvl]}"/>'
         if r == 0 and d.month != last:
-            if 0 < w < 51: b += MONO.draw(d.strftime("%b"), 44+w*15.4, 212, 11, GREY)
+            if 0 < w < 51: b += MONO.draw(d.strftime("%b"), 44+w*15.4, 204, 11, GREY)
             last = d.month
-    save("heatmap", 900, 232, b, "Commit calendar for the last year")
+    ball = (f'<circle r="9" fill="#fff" stroke="{INK}" stroke-width="1.5"/><path d="M0 -4L3.8 -1.2 2.4 3.2-2.4 3.2-3.8 -1.2Z" fill="{INK}"/>'
+            f'<path d="M0 -4V-9M3.8 -1.2L8.6 -2.8M2.4 3.2L5.3 7.3M-2.4 3.2L-5.3 7.3M-3.8 -1.2L-8.6 -2.8" stroke="{INK}" stroke-width="1.2"/>')
+    b += f'<g transform="translate(52 226)"><g class="roll" style="--d:796px"><g class="spin">{ball}</g></g></g>'
+    save("heatmap", 900, 250, b, "Commit calendar for the last year")
 
     months = {}
     for d in span: months[(d.year, d.month)] = months.get((d.year, d.month), 0) + n[d]
@@ -165,7 +202,7 @@ def activity():
     for i, (v, s) in enumerate([(sum(1 for v in n.values() if v), "active days"), (best, "days in the longest streak"), (max(n.values()), "on the busiest day")]):
         y = 82 + i*84
         b += HEAD.draw(str(v), 660, y, 44, INK, 1) + MONO.draw(s, 660, y+22, 11.5, GREY)
-    save("activity", 900, 316, b, f"{total} {word.lower()} in the last 12 months")
+    save("activity", 900, 316, b + shine(900, 316, 1), f"{total} {word.lower()} in the last 12 months")
 
 if __name__ == "__main__":
     if "--live" in sys.argv: fetch()
