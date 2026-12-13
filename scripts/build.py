@@ -33,7 +33,7 @@ class Font:
 
 HEAD = Font("Anton-Regular.ttf"); MONO = Font("mono.ttf")
 
-CSS = """<style>.t{animation:t .35s steps(2) both}@keyframes t{from{opacity:0}}
+CSS = """<style>.draw{stroke-dasharray:1;animation:draw 4s ease-in-out infinite}@keyframes draw{0%{stroke-dashoffset:1}55%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2s ease-out infinite}@keyframes pulse{from{transform:scale(.4);opacity:1}to{transform:scale(2.4);opacity:0}}.blink{animation:blink 3s ease-in-out infinite}@keyframes blink{0%,100%{opacity:.15}40%,60%{opacity:1}}.drift{animation:drift 3s ease-in-out infinite alternate}@keyframes drift{to{transform:translate(var(--x),var(--y))}}.fill{transform-box:fill-box;transform-origin:left;animation:fill 3.6s ease-in-out infinite alternate}@keyframes fill{from{transform:scaleX(.12)}}.flip{transform-box:fill-box;transform-origin:center;animation:flip 4s ease-in-out infinite}@keyframes flip{0%,70%,100%{transform:scaleX(1)}85%{transform:scaleX(.05)}}.role{opacity:0;animation:role 9s linear infinite}@keyframes role{0%{opacity:0;transform:translateY(14px)}4%,29%{opacity:1;transform:none}33%,100%{opacity:0;transform:translateY(-14px)}}.t{animation:t .35s steps(2) both}@keyframes t{from{opacity:0}}
 .f{animation:f .8s ease-out both}@keyframes f{from{opacity:0;transform:translateY(10px)}}
 .g{transform-box:fill-box;transform-origin:bottom;animation:g .9s ease-out both}@keyframes g{from{transform:scaleY(0)}}
 .s{transform-box:fill-box;transform-origin:center;animation:s 24s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
@@ -49,7 +49,7 @@ CSS = """<style>.t{animation:t .35s steps(2) both}@keyframes t{from{opacity:0}}
 .nudge{animation:nudge 1.8s ease-in-out infinite}@keyframes nudge{50%{transform:translate(4px,-4px)}}
 .roll{animation:roll 9s ease-in-out infinite alternate}@keyframes roll{to{transform:translateX(var(--d))}}
 .spin{transform-box:fill-box;transform-origin:center;animation:s 2.2s linear infinite}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}.scan,.lift,.shine,.hot{display:none}}</style>"""
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.scan,.lift,.shine,.hot,.mv{display:none}.draw{stroke-dasharray:none}.role1{opacity:1}}</style>"""
 
 def save(name, w, h, body, label, inset=0):
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(label)}">'
@@ -93,7 +93,7 @@ def rise(font, text, x, y, size, fill, delay, track=1):
 def shine(w, h, delay=0, y=6):
     cid = f"sh{w}{h}"
     return (f'<clipPath id="{cid}"><rect x="4" y="{y}" width="{w-8}" height="{h-12}" rx="14"/></clipPath><g clip-path="url(#{cid})">'
-            f'<rect class="shine" style="animation-delay:{delay}s" x="0" y="0" width="90" height="{h}" fill="#fff" opacity=".5"/></g>')
+            f'<rect class="shine" style="animation-delay:{delay}s" x="0" y="0" width="90" height="{h}" fill="#fff" opacity=".28"/></g>')
 
 def star(cx, cy, r):
     p = f"M{cx} {cy-r}Q{cx} {cy} {cx+r} {cy}Q{cx} {cy} {cx} {cy+r}Q{cx} {cy} {cx-r} {cy}Q{cx} {cy} {cx} {cy-r}Z"
@@ -102,12 +102,14 @@ def star(cx, cy, r):
 def hero():
     art, h = ascii_portrait(510, 40)
     H = max(480, int(h) + 60) + 52
-    b = star(520, 150, 170) + art
+    b = "".join(f'<path d="M{x} 6V{H-58}" stroke="{INK}" opacity=".05"/>' for x in range(60, 900, 60))
+    b += star(520, 150, 170) + art
     b += f'<rect x="44" y="44" width="10" height="10" fill="{RED}"/>' + MONO.draw("FULL-STACK DEVELOPER · SAFI, MOROCCO", 66, 54, 13, GREY, 1)
     b += rise(HEAD, "AYMANE", 40, 210, 132, RED, .2) + rise(HEAD, "LOUSSAL", 40, 352, 132, RED, .65)
     b += HEAD.draw("THREE WORLDS. ONE IDENTITY.", 44, 394, 25, INK, 1.5, anim=1.2)
-    for i, s in enumerate(["I build web apps and REST APIs in JavaScript and PHP.", "Studying at YouCode (UM6P), 2025-2027."]):
-        b += MONO.draw(s, 44, 426 + i*20, 12.5, GREY)
+    for i, s in enumerate(["REST APIs.", "full-stack web apps.", "browser games."]):
+        b += f'<g class="role role{i+1}" style="animation-delay:{i*3}s">{HEAD.draw(s.upper(), 44 + HEAD.width("I BUILD ", 24, 1), 436, 24, RED, 1)}</g>'
+    b += HEAD.draw("I BUILD ", 44, 436, 24, INK, 1) + MONO.draw("Studying at YouCode (UM6P), 2025-2027.", 44, 464, 12.5, GREY)
     b += f'<g class="scan" style="--d:{h:.0f}px"><rect x="505" y="34" width="360" height="22" fill="{RED}" opacity=".12"/><rect x="505" y="55" width="360" height="2" fill="{RED}"/></g>'
     words = "JAVASCRIPT  ✦  TYPESCRIPT  ✦  REACT  ✦  NODE.JS  ✦  LARAVEL  ✦  MONGODB  ✦  DOCKER  ✦  "
     words = words.replace("✦", "/"); L = HEAD.width(words, 22, 2)
@@ -152,11 +154,67 @@ REPOS = [("geoassist", "GEOASSIST", ["Report site breakdowns and", "assign nearb
 
 def repos():
     for i, (slug, name, lines, tech) in enumerate(REPOS):
-        b = MONO.draw(f"{i+1:02d}", 18, 40, 12, RED, 1) + f'<g class="nudge">{MONO.draw("↗", 282, 40, 14, INK, anchor="end")}</g>'
-        b += HEAD.draw(name, 18, 82, 30, INK, 1)
-        for j, s in enumerate(lines): b += MONO.draw(s, 18, 108 + j*17, 11.5, GREY)
-        b += f'<rect class="wipe" style="animation-delay:{.5+i*.15:.2f}s" x="18" y="142" width="32" height="3" fill="{RED}"/>' + MONO.draw(tech, 18, 166, 10.5, INK, .5)
-        save("repo-" + slug, 300, 188, f'<g class="f" style="animation-delay:{(i%3)*.15}s">{b}</g>' + shine(300, 188, i*.4), f"{name}: {' '.join(lines)}", 4)
+        b = illustration(slug) + MONO.draw(f"{i+1:02d}", 18, 138, 12, RED, 1) + f'<g class="nudge">{MONO.draw("↗", 430, 140, 16, INK, anchor="end")}</g>'
+        b += HEAD.draw(name, 18, 176, 34, INK, 1)
+        b += MONO.draw(" ".join(lines), 18, 200, 11.5, GREY)
+        b += f'<rect class="wipe" style="animation-delay:.6s" x="18" y="213" width="32" height="3" fill="{RED}"/>' + MONO.draw(tech, 60, 219, 10.5, INK, .5)
+        save("repo-" + slug, 450, 240, b + shine(450, 240, i*.5), f"{name}: {' '.join(lines)}", 4)
+
+def tactics():
+    """A request drawn as a football move."""
+    W, H = 900, 430
+    b = f'<rect x="0" y="6" width="{W}" height="{H-12}" rx="14" fill="{INK}"/>'
+    b += HEAD.draw("HOW I PLAY A REQUEST", 44, 60, 32, BG, 1) + MONO.draw("TACTICS BOARD", 856, 56, 12, "#9b9892", 2, anchor="end")
+    line = 'fill="none" stroke="#ececec" stroke-opacity=".22" stroke-width="2"'
+    b += (f'<rect x="44" y="84" width="812" height="312" {line}/><path d="M450 84V396" {line}/><circle cx="450" cy="240" r="56" {line}/>'
+          f'<rect x="44" y="164" width="92" height="152" {line}/><rect x="764" y="164" width="92" height="152" {line}/>')
+    pts = [(130, 240, "REACT", "interface"), (300, 140, "ROUTES", "Express / Nest"), (450, 300, "AUTH", "JWT + roles"),
+           (610, 150, "SERVICES", "business logic"), (770, 240, "DATABASE", "Mongo / SQL")]
+    move = "M" + " L".join(f"{x} {y}" for x, y, *_ in pts)
+    move += " Q450 40 130 240"
+    b += f'<path d="{move}" fill="none" stroke="{RED}" stroke-width="2.5" stroke-dasharray="7 9"><animate attributeName="stroke-dashoffset" from="32" to="0" dur="1s" repeatCount="indefinite"/></path>'
+    for i, (x, y, n, d) in enumerate(pts):
+        b += f'<circle class="pulse" style="animation-delay:{i*.4}s" cx="{x}" cy="{y}" r="22" fill="none" stroke="{RED}" stroke-width="2"/>'
+        b += f'<circle cx="{x}" cy="{y}" r="22" fill="{BG}"/>' + HEAD.draw(str([7, 8, 6, 10, 1][i]), x - HEAD.width(str([7, 8, 6, 10, 1][i]), 20)/2, y+8, 20, INK)
+        b += HEAD.draw(n, x - HEAD.width(n, 17, 1)/2, y+48, 17, BG, 1) + MONO.draw(d, x - MONO.width(d, 10.5)/2, y+64, 10.5, "#9b9892")
+    b += (f'<g class="mv"><circle r="10" fill="{RED}" stroke="#fff" stroke-width="2.5">'
+          f'<animateMotion dur="7s" repeatCount="indefinite" path="{move}"/></circle></g>')
+    open(path("cards", "tactics.svg"), "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="How a request moves: React, routes, auth, services, database and back">{CSS}{b}</svg>\n')
+
+def illustration(slug):
+    """A small moving picture for each project, drawn in a 418 x 92 strip."""
+    o = f'<rect x="16" y="18" width="418" height="92" rx="8" fill="{INK}"/>'
+    dim = 'stroke="#ececec" stroke-opacity=".25"'
+    if slug == "geoassist":
+        o += "".join(f'<path d="M{x} 18V110" {dim}/>' for x in range(56, 420, 52)) + f'<path d="M16 48H434M16 80H434" {dim}/>'
+        o += f'<path class="draw" pathLength="1" d="M60 90L108 90L108 48L264 48L264 80L368 80L368 40" fill="none" stroke="{RED}" stroke-width="4"/>'
+        for x, y, d in [(60, 90, 0), (368, 40, 1)]:
+            o += f'<circle class="pulse" style="animation-delay:{d}s" cx="{x}" cy="{y}" r="8" fill="{RED}"/><circle cx="{x}" cy="{y}" r="6" fill="{BG}"/>'
+    elif slug == "toolshare":
+        for i in range(36):
+            c, r = i % 12, i // 12
+            booked = (i*7) % 5 < 2
+            o += f'<rect {"class=\"blink\" style=\"animation-delay:%.1fs\"" % ((c+r)*.2) if booked else ""} x="{34+c*32}" y="{29+r*25}" width="26" height="20" rx="4" fill="{RED if booked else "#34332f"}"/>'
+    elif slug == "factoryflow":
+        for cx, r in [(70, 26), (122, 18)]:
+            o += f'<g class="spin" style="animation-duration:{r/3:.0f}s"><circle cx="{cx}" cy="64" r="{r}" fill="none" stroke="{BG}" stroke-width="9" stroke-dasharray="8 6"/><circle cx="{cx}" cy="64" r="{r-9}" fill="{RED}"/></g>'
+        for i in range(3):
+            o += f'<rect x="176" y="{36+i*22}" width="234" height="10" rx="5" fill="#34332f"/><rect class="fill" style="animation-delay:{i*.7}s" x="176" y="{36+i*22}" width="{234-i*44}" height="10" rx="5" fill="{RED if i == 0 else BG}"/>'
+    elif slug == "ftmball":
+        o += f'<rect x="28" y="26" width="394" height="76" fill="none" {dim}/><path d="M225 26V102" {dim}/><circle cx="225" cy="64" r="22" fill="none" {dim}/>'
+        for i, (x, y) in enumerate([(60, 64), (120, 40), (120, 88), (188, 64), (276, 38), (300, 82), (380, 58)]):
+            o += f'<circle class="drift" style="--x:{(-1)**i*18}px;--y:{(-1)**(i//2)*9}px;animation-delay:{i*.3}s" cx="{x}" cy="{y}" r="7" fill="{RED if i < 4 else BG}"/>'
+    elif slug == "aetherion":
+        for i in range(5):
+            x = 84 + i*58
+            o += f'<g class="flip" style="animation-delay:{i*.35}s"><rect x="{x}" y="28" width="46" height="72" rx="6" fill="{RED if i == 2 else BG}"/>{star(x+23, 64, 14).replace("opacity=\".16\"", "").replace(RED, BG if i == 2 else RED)}</g>'
+    else:
+        nodes = [(56, 80), (122, 40), (188, 86), (248, 48), (318, 82), (388, 42)]
+        d = "M" + " L".join(f"{x} {y}" for x, y in nodes)
+        o += f'<path d="{d}" fill="none" {dim} stroke-width="2"/><path class="draw" pathLength="1" d="{d}" fill="none" stroke="{RED}" stroke-width="3"/>'
+        for i, (x, y) in enumerate(nodes):
+            o += f'<circle class="pulse" style="animation-delay:{i*.3}s" cx="{x}" cy="{y}" r="9" fill="none" stroke="{BG}"/><circle cx="{x}" cy="{y}" r="8" fill="{BG}"/>'
+    return o
 
 def fetch():
     q = "query($u:String!){user(login:$u){contributionsCollection{contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}"
@@ -206,7 +264,7 @@ def activity():
 
 if __name__ == "__main__":
     if "--live" in sys.argv: fetch()
-    hero(); stack(); title(); repos(); activity()
+    hero(); stack(); tactics(); title(); repos(); activity()
     world("dev", "01", "DEVELOPMENT", ["Full-stack web apps", "and REST APIs."], "dev.webp", (0, 0))
     world("modeling", "02", "MODELING", ["In front of the camera,", "and behind it."], "modeling-02.jpg", (.5, .1))
     world("football", "03", "FOOTBALL", ["Winger / midfielder,", "Difaa Safi."], "football.jpg", (.5, .25))
