@@ -1,13 +1,13 @@
 <!-- Cards are drawn by scripts/build.py. Keep the cards of one row on one line, with no spaces between them. -->
 <div align="center">
-<a href="https://aymaneloussal.vercel.app"><img src="./cards/hero.svg" width="100%" alt="Aymane Loussal, full-stack developer. Three worlds, one identity." /></a><br>
-<img src="./cards/stack.svg" width="100%" alt="My stack: JavaScript, TypeScript, PHP, Java, C, React, Next.js, Node.js, Express, NestJS, Laravel, MongoDB, PostgreSQL, MySQL, Docker" /><br>
-<a href="https://aymaneloussal.vercel.app"><img src="./cards/world-dev.svg" width="33.333%" alt="Dev" /></a><a href="https://aymaneloussal.vercel.app"><img src="./cards/world-modeling.svg" width="33.333%" alt="Modeling" /></a><a href="https://aymaneloussal.vercel.app"><img src="./cards/world-football.svg" width="33.333%" alt="Football" /></a><br>
-<img src="./cards/heatmap.svg" width="100%" alt="Commit calendar" /><br>
-<img src="./cards/activity.svg" width="100%" alt="Activity in the last 12 months" /><br>
-<img src="./cards/title-work.svg" width="100%" alt="Selected work" /><br>
-<a href="https://github.com/AymaneLoussal/GeoAssist"><img src="./cards/repo-geoassist.svg" width="33.333%" alt="GEOASSIST" /></a><a href="https://github.com/AymaneLoussal/ToolShare-React-Frontend"><img src="./cards/repo-toolshare.svg" width="33.333%" alt="TOOLSHARE" /></a><a href="https://github.com/AymaneLoussal/FactoryFlow"><img src="./cards/repo-factoryflow.svg" width="33.333%" alt="FACTORYFLOW" /></a><br>
-<a href="https://github.com/AymaneLoussal/MYTEAM.git.oi"><img src="./cards/repo-ftmball.svg" width="33.333%" alt="FTMBALL" /></a><a href="https://github.com/AymaneLoussal/AETHERION"><img src="./cards/repo-aetherion.svg" width="33.333%" alt="AETHERION" /></a><a href="https://github.com/AymaneLoussal/linkup"><img src="./cards/repo-linkup.svg" width="33.333%" alt="LINKUP" /></a><br>
+<a href="https://aymaneloussal.vercel.app"><img src="./cards/hero.svg?v=2" width="100%" alt="Aymane Loussal, full-stack developer. Three worlds, one identity." /></a><br>
+<img src="./cards/stack.svg?v=2" width="100%" alt="My stack: JavaScript, TypeScript, PHP, Java, C, React, Next.js, Node.js, Express, NestJS, Laravel, MongoDB, PostgreSQL, MySQL, Docker" /><br>
+<a href="https://aymaneloussal.vercel.app"><img src="./cards/world-dev.svg?v=2" width="33.333%" alt="Dev" /></a><a href="https://aymaneloussal.vercel.app"><img src="./cards/world-modeling.svg?v=2" width="33.333%" alt="Modeling" /></a><a href="https://aymaneloussal.vercel.app"><img src="./cards/world-football.svg?v=2" width="33.333%" alt="Football" /></a><br>
+<img src="./cards/heatmap.svg?v=2" width="100%" alt="Commit calendar" /><br>
+<img src="./cards/activity.svg?v=2" width="100%" alt="Activity in the last 12 months" /><br>
+<img src="./cards/title-work.svg?v=2" width="100%" alt="Selected work" /><br>
+<a href="https://github.com/AymaneLoussal/GeoAssist"><img src="./cards/repo-geoassist.svg?v=2" width="33.333%" alt="GEOASSIST" /></a><a href="https://github.com/AymaneLoussal/ToolShare-React-Frontend"><img src="./cards/repo-toolshare.svg?v=2" width="33.333%" alt="TOOLSHARE" /></a><a href="https://github.com/AymaneLoussal/FactoryFlow"><img src="./cards/repo-factoryflow.svg?v=2" width="33.333%" alt="FACTORYFLOW" /></a><br>
+<a href="https://github.com/AymaneLoussal/MYTEAM.git.oi"><img src="./cards/repo-ftmball.svg?v=2" width="33.333%" alt="FTMBALL" /></a><a href="https://github.com/AymaneLoussal/AETHERION"><img src="./cards/repo-aetherion.svg?v=2" width="33.333%" alt="AETHERION" /></a><a href="https://github.com/AymaneLoussal/linkup"><img src="./cards/repo-linkup.svg?v=2" width="33.333%" alt="LINKUP" /></a><br>
 </div>
 
 <p align="center">
