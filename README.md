@@ -1,70 +1,15 @@
-# Hi 👋 I'm Aymane Loussal
+<!-- Cards are drawn by scripts/build.py. Keep the cards of one row on one line, with no spaces between them. -->
+<div align="center">
+<a href="https://aymaneloussal.vercel.app"><img src="./cards/hero.svg" width="100%" alt="Aymane Loussal, full-stack developer. Three worlds, one identity." /></a><br>
+<img src="./cards/stack.svg" width="100%" alt="My stack: JavaScript, TypeScript, PHP, Java, C, React, Next.js, Node.js, Express, NestJS, Laravel, MongoDB, PostgreSQL, MySQL, Docker" /><br>
+<a href="https://aymaneloussal.vercel.app"><img src="./cards/world-dev.svg" width="33.333%" alt="Dev" /></a><a href="https://aymaneloussal.vercel.app"><img src="./cards/world-modeling.svg" width="33.333%" alt="Modeling" /></a><a href="https://aymaneloussal.vercel.app"><img src="./cards/world-football.svg" width="33.333%" alt="Football" /></a><br>
+<img src="./cards/heatmap.svg" width="100%" alt="Commit calendar" /><br>
+<img src="./cards/activity.svg" width="100%" alt="Activity in the last 12 months" /><br>
+<img src="./cards/title-work.svg" width="100%" alt="Selected work" /><br>
+<a href="https://github.com/AymaneLoussal/GeoAssist"><img src="./cards/repo-geoassist.svg" width="33.333%" alt="GEOASSIST" /></a><a href="https://github.com/AymaneLoussal/ToolShare-React-Frontend"><img src="./cards/repo-toolshare.svg" width="33.333%" alt="TOOLSHARE" /></a><a href="https://github.com/AymaneLoussal/FactoryFlow"><img src="./cards/repo-factoryflow.svg" width="33.333%" alt="FACTORYFLOW" /></a><br>
+<a href="https://github.com/AymaneLoussal/MYTEAM.git.oi"><img src="./cards/repo-ftmball.svg" width="33.333%" alt="FTMBALL" /></a><a href="https://github.com/AymaneLoussal/AETHERION"><img src="./cards/repo-aetherion.svg" width="33.333%" alt="AETHERION" /></a><a href="https://github.com/AymaneLoussal/linkup"><img src="./cards/repo-linkup.svg" width="33.333%" alt="LINKUP" /></a><br>
+</div>
 
-💻 Full-Stack Web Developer (Laravel & JavaScript)  
-📍 Morocco  
-🚀 I build scalable web applications and real-world systems  
-
----
-
-## 🧑‍💻 About Me
-- 🎓 Computer Science student  
-- ⚡ Focused on backend development with Laravel  
-- 🌱 Expanding my frontend skills with React & Vue  
-- 🎯 Goal: Become a professional full-stack developer and work on impactful projects  
-
----
-
-## 🛠 Tech Stack
-
-### 👨‍💻 Languages
-![PHP](https://img.shields.io/badge/PHP-777BB4?logo=php)
-![JavaScript](https://img.shields.io/badge/JavaScript-yellow?logo=javascript)
-![Java](https://img.shields.io/badge/Java-red?logo=openjdk)
-![HTML5](https://img.shields.io/badge/HTML5-orange?logo=html5)
-![CSS3](https://img.shields.io/badge/CSS3-blue?logo=css3)
-
-### ⚙️ Frameworks & Libraries
-![Laravel](https://img.shields.io/badge/Laravel-red?logo=laravel)
-![React](https://img.shields.io/badge/React-blue?logo=react)
-![Vue.js](https://img.shields.io/badge/Vue.js-42b883?logo=vue.js)
-![TailwindCSS](https://img.shields.io/badge/TailwindCSS-38bdf8?logo=tailwindcss)
-
-### 🗄 Databases
-![MySQL](https://img.shields.io/badge/MySQL-blue?logo=mysql)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-336791?logo=postgresql)
-![MongoDB](https://img.shields.io/badge/MongoDB-green?logo=mongodb)
-
-### 🛠 Tools
-![Git](https://img.shields.io/badge/Git-black?logo=git)
-![GitHub](https://img.shields.io/badge/GitHub-black?logo=github)
-![VS Code](https://img.shields.io/badge/VSCode-blue?logo=visualstudiocode)
-
----
-
-## 🚀 Featured Projects
-- ⚽ **FTMBALL** – Football Team Manager (Laravel full app)  
-- 🌦 Weather App – API integration  
-- 🎮 JavaScript Game – Logic & UI  
-
----
-
-## 📈 GitHub Stats
-![Stats](https://github-readme-stats.vercel.app/api?username=AymaneLoussal&show_icons=true)
-
-![Top Langs](https://github-readme-stats.vercel.app/api/top-langs/?username=AymaneLoussal&layout=compact)
-
----
-
-## 🎯 Career Goals
-- 💼 Secure a professional internship in web development  
-- 🧠 Master backend architecture (java & databases)  
-- ⚛️ Build modern frontend apps with React & Vue  
-- 🏗 Learn scalable system design  
-- 🌍 Contribute to real-world projects and teams  
-
-
----
-
-## 📫 Contact
-- Email: aymanloussal552@gmail.com
-- LinkedIn: https://www.linkedin.com/in/aymane-loussal/
+<p align="center">
+<a href="https://aymaneloussal.vercel.app">portfolio</a> &nbsp;/&nbsp; <a href="https://www.linkedin.com/in/aymane-loussal/">linkedin</a> &nbsp;/&nbsp; <a href="mailto:aymanloussal552@gmail.com">email</a> &nbsp;/&nbsp; <a href="https://github.com/AymaneLoussal?tab=repositories">all repositories</a>
+</p>
